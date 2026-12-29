@@ -1,0 +1,9 @@
+{
+  "name": "AI-Eng Hologram Studio | منتظر علي",
+  "short_name": "AI Studio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020611",
+  "theme_color": "#00f2fe",
+  "description": "بيئة التطوير السحابية المتكاملة لبايثون والذكاء الاصطناعي"
+}
