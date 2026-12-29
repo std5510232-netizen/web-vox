@@ -2,9 +2,10 @@ import streamlit as st
 import streamlit.components.v1 as components
 import sys, io
 import tools as tl
+import security as sec
 
 def render_multi_ide(api_key):
-    st.subheader("بيئة التطوير المتكاملة متعددة اللغات (Multi-Language & Web IDE)")
+    st.subheader("بيئة التطوير المتكاملة المحصّنة (Secure Multi-Language & Web IDE)")
     mode = st.radio(
         "اختر وضع التطوير:",
         ["🌐 استوديو الويب الحي (HTML + CSS + JS)", "⚡ محرر اللغات الشامل (Python, Java, C++, JS)"],
@@ -24,8 +25,11 @@ def render_multi_ide(api_key):
 
         with col_view:
             st.markdown("<div class='terminal-header'>🖥️ Live Browser Preview (المعاينة الحية)</div>", unsafe_allow_html=True)
-            full_web = f"<style>{css_code}</style>{html_code}<script>{js_code}</script>"
-            components.html(full_web, height=280, scrolling=True)
+            if len(html_code) + len(css_code) + len(js_code) > 15000:
+                st.error("حجم كود الويب يتجاوز الحد المسموح به (15,000 حرف).")
+            else:
+                full_web = f"<style>{css_code}</style>{html_code}<script>{js_code}</script>"
+                components.html(full_web, height=280, scrolling=True)
 
     else:
         lang = st.selectbox("اختر لغة البرمجة:", ["Python", "Java", "C++", "JavaScript (Node.js)", "C#", "PHP"])
@@ -39,27 +43,30 @@ def render_multi_ide(api_key):
         }
         c_code, c_term = st.columns([1.15, 0.85])
         with c_code:
-            st.markdown(f"<div class='terminal-header'>📄 main.{lang.lower().split()[0]} (Editor)</div>", unsafe_allow_html=True)
+            st.markdown(f"<div class='terminal-header'>📄 main.{lang.lower().split()[0]} (Sandboxed Editor)</div>", unsafe_allow_html=True)
             code_val = st.text_area("الكود:", value=samples[lang], height=240, label_visibility="collapsed")
-            run_btn = st.button("▶ تشغيل الكود (Run)", use_container_width=True)
+            run_btn = st.button("▶ تشغيل الكود بأمان (Run)", use_container_width=True)
         with c_term:
             st.markdown("<div class='terminal-header'>💻 Console Output (المخرجات)</div>", unsafe_allow_html=True)
             if lang == "Python":
                 old_out = sys.stdout
                 buf = sys.stdout = io.StringIO()
                 try:
-                    exec(code_val, {})
+                    sec.execute_sandboxed(code_val)
                     sys.stdout = old_out
-                    st.code(buf.getvalue() or "# تم التنفيذ بنجاح.", language="text")
+                    st.code(buf.getvalue() or "# تم التنفيذ داخل البيئة المعزولة بنجاح.", language="text")
                 except Exception as e:
                     sys.stdout = old_out
-                    st.error(f"Error:\n{e}")
+                    st.error(f"تنبيه أمني / خطأ:\n{e}")
             else:
                 if run_btn and code_val.strip():
-                    with st.spinner(f"جاري تنفيذ كود {lang}..."):
-                        prompt = f"Act as a strict {lang} compiler and runtime terminal. Execute this code and return ONLY the exact console output (or exact compiler error message if invalid), nothing else:\n\n{code_val}"
-                        out = tl.ask_ai(prompt, api_key)
-                        if out:
-                            st.code(out.replace("```", "").strip(), language="text")
+                    if len(code_val) > 4000:
+                        st.error("حجم الكود يتجاوز الحد المسموح به (4000 حرف).")
+                    else:
+                        with st.spinner(f"جاري تنفيذ كود {lang}..."):
+                            prompt = f"Act as a strict {lang} compiler and runtime terminal. Execute this code and return ONLY the exact console output (or exact compiler error message if invalid), nothing else:\n\n{code_val}"
+                            out = tl.ask_ai(prompt, api_key)
+                            if out:
+                                st.code(out.replace("```", "").strip(), language="text")
                 else:
                     st.code("# اضغط على (تشغيل الكود) لعرض المخرجات هنا...", language="text")
