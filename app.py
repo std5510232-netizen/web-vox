@@ -5,6 +5,7 @@ import advanced_tools as adv
 import pro_labs as pro
 import extra_labs as ext
 import multi_ide as mide
+import turtle_lab as tlab
 
 st.set_page_config(page_title="AI-Eng Hologram Studio | منتظر علي", page_icon="💠", layout="wide")
 
@@ -38,7 +39,7 @@ st.markdown(
     f"<div>"
     f"<span class='holo-badge'>AI-HOLOGRAM CORE v5.0 | MULTI-LANGUAGE STUDIO</span>"
     f"<h1 class='holo-title'>منصة الذكاء الاصطناعي والهندسة الرقمية</h1>"
-    f"<p class='holo-sub'>بيئة تطوير سحابية متكاملة (46 أداة هندسية): برمجة متعددة اللغات، استوديو ويب حي، وذكاء اصطناعي</p>"
+    f"<p class='holo-sub'>بيئة تطوير سحابية متكاملة (47 أداة هندسية): برمجة متعددة اللغات، رسوم Turtle، وذكاء اصطناعي</p>"
     f"<div class='dev-credit'>⚡ تم تطوير هذا الموقع بواسطة منتظر علي</div>"
     f"</div>"
     f"<div>{holo_svg}</div>"
@@ -81,15 +82,15 @@ with st.expander("💬 شارك برأيك أو اقترح ميزة جديدة �
 with st.sidebar:
     st.markdown("### لوحة التحكم الهولوغرافية")
     domain = st.selectbox("اختر الوحدة الهندسية:", [
-        "1. بيئة التطوير الشاملة (Multi-IDE & Web)",
+        "1. بيئة التطوير الشاملة (Multi-IDE & Turtle)",
         "2. أدوات بايثون الذكية (AI Code Tools)",
         "3. الذكاء الاصطناعي وتعلم الآلة",
         "4. هندسة البيانات وقواعد SQL",
         "5. الرياضيات والإشارات والشبكات",
         "6. الأتمتة والتقارير والآراء"
     ])
-    if domain == "1. بيئة التطوير الشاملة (Multi-IDE & Web)":
-        tool = st.radio("الأداة:", ["محرر الأكواد الشامل واستوديو الويب (Multi-IDE)", "محرر بايثون المتوازي (Split IDE)", "مقياس سرعة الأكواد (Benchmark)", "مختبر التعبيرات النمطية (Regex)", "مُحوّل JSON و Python Dict"])
+    if domain == "1. بيئة التطوير الشاملة (Multi-IDE & Turtle)":
+        tool = st.radio("الأداة:", ["محرر الأكواد الشامل واستوديو الويب (Multi-IDE)", "مختبر الرسوم الهندسية (Turtle Graphics)", "محرر بايثون المتوازي (Split IDE)", "مقياس سرعة الأكواد (Benchmark)", "مختبر التعبيرات النمطية (Regex)", "مُحوّل JSON و Python Dict"])
     elif domain == "2. أدوات بايثون الذكية (AI Code Tools)":
         tool = st.radio("الأداة:", ["تتبع الكود خطوة بخطوة (Debugger)", "مُولّد البرمجة الكائنية (OOP)", "فاحص جودة الكود (PEP 8)", "محول الحلقات (List Comprehension)", "توليد التوثيق (Docstrings)", "تحليل التعقيد (Big-O)", "مترجم اللغات (C++ / Python)", "مُولّد اختبارات Pytest الآلية", "مُحوّل الكود لمخطط انسيابي (Flowchart)"])
     elif domain == "3. الذكاء الاصطناعي وتعلم الآلة":
@@ -110,6 +111,8 @@ with st.sidebar:
 
 if tool == "محرر الأكواد الشامل واستوديو الويب (Multi-IDE)":
     mide.render_multi_ide(api_key)
+elif tool == "مختبر الرسوم الهندسية (Turtle Graphics)":
+    tlab.render_turtle_lab()
 elif tool == "محرر بايثون المتوازي (Split IDE)":
     tl.render_split_ide()
 elif tool == "مقياس سرعة الأكواد (Benchmark)":
