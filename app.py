@@ -1,5 +1,6 @@
 import requests
 import streamlit as st
+import security as sec
 import tools as tl
 import advanced_tools as adv
 import pro_labs as pro
@@ -30,6 +31,7 @@ st.markdown(
     "</style>",
     unsafe_allow_html=True
 )
+
 api_key = st.secrets.get("GEMINI_API_KEY", None)
 holo_svg = "<svg width='72' height='72' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' stroke='#00f2fe' stroke-width='2' fill='none' stroke-dasharray='12 6'/><circle cx='50' cy='50' r='32' stroke='#a855f7' stroke-width='2.5' fill='none' stroke-dasharray='20 8'/><circle cx='50' cy='50' r='14' fill='#00f2fe' opacity='0.85'/></svg>"
 
@@ -37,80 +39,15 @@ st.markdown(
     f"<div class='holo-banner'>"
     f"<div style='display:flex; justify-content:space-between; align-items:center;'>"
     f"<div>"
-    f"<span class='holo-badge'>AI-HOLOGRAM CORE v5.0 | MULTI-LANGUAGE STUDIO</span>"
+    f"<span class='holo-badge'>AI-HOLOGRAM CORE v5.0 | SECURE STUDIO</span>"
     f"<h1 class='holo-title'>منصة الذكاء الاصطناعي والهندسة الرقمية</h1>"
-    f"<p class='holo-sub'>بيئة تطوير سحابية متكاملة (47 أداة هندسية): برمجة متعددة اللغات، رسوم Turtle، وذكاء اصطناعي</p>"
+    f"<p class='holo-sub'>بيئة تطوير سحابية متكاملة ومحصّنة (47 أداة هندسية): برمجة متعددة اللغات، رسوم Turtle، وذكاء اصطناعي</p>"
     f"<div class='dev-credit'>⚡ تم تطوير هذا الموقع بواسطة منتظر علي</div>"
     f"</div>"
     f"<div>{holo_svg}</div>"
     f"</div></div>",
     unsafe_allow_html=True
 )
-import streamlit.components.v1 as components
-
-components.html(
-    """
-    <div id="pwa-bar" style="display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg, #06183a, #0e2a5c); border:1px solid #00f2fe; border-radius:12px; padding:12px 18px; font-family:'Cairo', sans-serif; direction:rtl; box-shadow: 0 0 20px rgba(0,242,254,0.25);">
-        <div style="color:#f8fafc; font-size:14px; font-weight:bold;">
-            💠 ثبّت منصة الذكاء الاصطناعي كتطبيق على جهازك للوصول السريع
-        </div>
-        <button id="install-btn" style="background:linear-gradient(90deg, #00f2fe, #0284c7); color:#020611; border:none; padding:8px 18px; border-radius:8px; font-weight:900; font-size:14px; cursor:pointer; box-shadow:0 0 12px rgba(0,242,254,0.5);">
-            📲 تثبيت التطبيق الآن
-        </button>
-    </div>
-
-    <script>
-    // حقن إعدادات التطبيق (Manifest) في الصفحة الرئيسية تلقائياً
-    const manifestData = {
-        "name": "AI-Eng Hologram Studio | منتظر علي",
-        "short_name": "AI Studio",
-        "start_url": window.parent.location.href,
-        "display": "standalone",
-        "background_color": "#020611",
-        "theme_color": "#00f2fe",
-        "icons": [{
-            "src": "https://flaticon.com",
-            "sizes": "512x512",
-            "type": "image/png"
-        }]
-    };
-    const stringManifest = JSON.stringify(manifestData);
-    const blob = new Blob([stringManifest], {type: 'application/json'});
-    const manifestURL = URL.createObjectURL(blob);
-    
-    let link = window.parent.document.querySelector("link[rel='manifest']");
-    if (!link) {
-        link = window.parent.document.createElement('link');
-        link.rel = 'manifest';
-        window.parent.document.head.appendChild(link);
-    }
-    link.href = manifestURL;
-
-    // التقاط حدث التثبيت المباشر من المتصفح
-    let deferredPrompt;
-    window.parent.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-    });
-
-    document.getElementById('install-btn').addEventListener('click', async () => {
-        if (deferredPrompt) {
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                document.getElementById('install-btn').innerText = '✅ تم التثبيت';
-            }
-            deferredPrompt = null;
-        } else {
-            alert('لتثبيت التطبيق مباشرة: اضغط على النقاط الثلاث (⋮) في أعلى المتصفح ثم اختر (تثبيت التطبيق / Install App) أو (الإضافة إلى الشاشة الرئيسية).');
-        }
-    });
-    </script>
-    """,
-    height=75
-)
-
-# زر وبطاقة تثبيت التطبيق على الشاشة الرئيسية (PWA Install Guide)
 with st.expander("📲 تثبيت المنصة كتطبيق مستقل على هاتفك أو حاسوبك (App Install)"):
     st.markdown(
         "<div class='hud-box'>"
@@ -126,33 +63,39 @@ with st.expander("💬 شارك برأيك أو اقترح ميزة جديدة �
     with st.form("main_page_feedback", clear_on_submit=True):
         c_name, c_type, c_rate = st.columns([1.2, 1.3, 1])
         with c_name:
-            f_name = st.text_input("الاسم (اختياري):", placeholder="مثال: علي حسين")
+            f_name = st.text_input("الاسم (اختياري):", max_chars=50, placeholder="مثال: علي حسين")
         with c_type:
             f_type = st.selectbox("نوع الرسالة:", ["اقتراح إضافة ميزة جديدة", "إبداء رأي وتقييم", "الإبلاغ عن مشكلة"])
         with c_rate:
             f_rate = st.slider("التقييم من 5:", 1, 5, 5)
-        f_msg = st.text_area("اكتب رسالتك أو تفاصيل الميزة المقترحة هنا:", height=90, placeholder="اكتب ملاحظتك لتصل فوراً إلى تيليجرام المطور...")
+        f_msg = st.text_area("اكتب رسالتك أو تفاصيل الميزة المقترحة هنا:", max_chars=800, height=90, placeholder="اكتب ملاحظتك لتصل فوراً إلى تيليجرام المطور...")
         if st.form_submit_button("إرسال الرسالة الآن ⚡"):
             if not f_msg.strip():
                 st.warning("يرجى كتابة رسالتك أولاً قبل الإرسال.")
             else:
-                token = st.secrets.get("TELEGRAM_TOKEN", "")
-                chat_id = st.secrets.get("TELEGRAM_CHAT_ID", "")
-                if not token or not chat_id:
-                    st.error("يرجى إضافة TELEGRAM_TOKEN و TELEGRAM_CHAT_ID في إعدادات السيرفر (Secrets).")
+                allowed, wait_msg = sec.check_rate_limit("tg_main_feedback", cooldown=60, max_per_session=5)
+                if not allowed:
+                    st.warning(wait_msg)
                 else:
-                    tg_text = f"💠 *رسالة جديدة من الواجهة الرئيسية*\n\n👤 *المرسل:* {f_name or 'زائر مجهول'}\n📌 *النوع:* {f_type}\n⭐ *التقييم:* {f_rate} / 5\n📝 *الرسالة:*\n{f_msg}"
-                    base_url = "".join(["https://", "api.", "telegram.", "org/bot"])
-                    tg_url = base_url + token + "/sendMessage"
-                    try:
-                        resp = requests.post(tg_url, data={"chat_id": chat_id, "text": tg_text, "parse_mode": "Markdown"})
-                        if resp.status_code == 200:
-                            st.success("تم إرسال رسالتك بنجاح إلى تيليجرام منتظر علي! شكراً لمشاركتك.")
-                            st.balloons()
-                        else:
-                            st.error("تعذر الإرسال، تأكد من الضغط على Start داخل البوت ومن صحة التوكن.")
-                    except Exception as e:
-                        st.error(f"حدث خطأ في الاتصال: {e}")
+                    token = st.secrets.get("TELEGRAM_TOKEN", "")
+                    chat_id = st.secrets.get("TELEGRAM_CHAT_ID", "")
+                    if not token or not chat_id:
+                        st.error("يرجى إضافة TELEGRAM_TOKEN و TELEGRAM_CHAT_ID في إعدادات السيرفر (Secrets).")
+                    else:
+                        clean_name = sec.sanitize_html(f_name or "زائر مجهول")
+                        clean_msg = sec.sanitize_html(f_msg)
+                        tg_text = f"💠 رسالة جديدة من الواجهة الرئيسية\n\n👤 المرسل: {clean_name}\n📌 النوع: {f_type}\n⭐ التقييم: {f_rate} / 5\n📝 الرسالة:\n{clean_msg}"
+                        base_url = "".join(["https://", "api.", "telegram.", "org/bot"])
+                        tg_url = base_url + token + "/sendMessage"
+                        try:
+                            resp = requests.post(tg_url, data={"chat_id": chat_id, "text": tg_text}, timeout=10)
+                            if resp.status_code == 200:
+                                st.success("تم إرسال رسالتك بنجاح إلى تيليجرام منتظر علي! شكراً لمشاركتك.")
+                                st.balloons()
+                            else:
+                                st.error("تعذر الإرسال، تأكد من الضغط على Start داخل البوت ومن صحة التوكن.")
+                        except Exception as e:
+                            st.error(f"حدث خطأ في الاتصال: {e}")
 
 with st.sidebar:
     st.markdown("### لوحة التحكم الهولوغرافية")
@@ -181,7 +124,7 @@ with st.sidebar:
     if not api_key:
         api_key = st.text_input("مفتاح API:", type="password")
     else:
-        st.caption("حالة النظام: متصل وجاهز ●")
+        st.caption("حالة النظام: محصّن ومتصل ●")
     st.info("تم تطوير هذا الموقع بواسطة منتظر علي")
 
 if tool == "محرر الأكواد الشامل واستوديو الويب (Multi-IDE)":
@@ -202,7 +145,7 @@ elif tool in ["محلل البيانات الإحصائي (Pandas)", "مصوّر
     ext.render_extra_labs(tool, api_key)
 else:
     st.subheader(tool)
-    u_in = st.text_area("أدخل الكود أو المطلوب هنا:", height=170)
+    u_in = st.text_area("أدخل الكود أو المطلوب هنا:", max_chars=4000, height=170)
     if st.button("تنفيذ التحليل") and u_in.strip():
         with st.spinner("جاري المعالجة..."):
             res = tl.ask_ai(f"نفذ مهمة ({tool}) للمدخل التالي باللغة العربية مع أمثلة بايثون:\n{u_in}", api_key)
