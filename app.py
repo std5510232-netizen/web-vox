@@ -46,6 +46,70 @@ st.markdown(
     f"</div></div>",
     unsafe_allow_html=True
 )
+import streamlit.components.v1 as components
+
+components.html(
+    """
+    <div id="pwa-bar" style="display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg, #06183a, #0e2a5c); border:1px solid #00f2fe; border-radius:12px; padding:12px 18px; font-family:'Cairo', sans-serif; direction:rtl; box-shadow: 0 0 20px rgba(0,242,254,0.25);">
+        <div style="color:#f8fafc; font-size:14px; font-weight:bold;">
+            💠 ثبّت منصة الذكاء الاصطناعي كتطبيق على جهازك للوصول السريع
+        </div>
+        <button id="install-btn" style="background:linear-gradient(90deg, #00f2fe, #0284c7); color:#020611; border:none; padding:8px 18px; border-radius:8px; font-weight:900; font-size:14px; cursor:pointer; box-shadow:0 0 12px rgba(0,242,254,0.5);">
+            📲 تثبيت التطبيق الآن
+        </button>
+    </div>
+
+    <script>
+    // حقن إعدادات التطبيق (Manifest) في الصفحة الرئيسية تلقائياً
+    const manifestData = {
+        "name": "AI-Eng Hologram Studio | منتظر علي",
+        "short_name": "AI Studio",
+        "start_url": window.parent.location.href,
+        "display": "standalone",
+        "background_color": "#020611",
+        "theme_color": "#00f2fe",
+        "icons": [{
+            "src": "https://flaticon.com",
+            "sizes": "512x512",
+            "type": "image/png"
+        }]
+    };
+    const stringManifest = JSON.stringify(manifestData);
+    const blob = new Blob([stringManifest], {type: 'application/json'});
+    const manifestURL = URL.createObjectURL(blob);
+    
+    let link = window.parent.document.querySelector("link[rel='manifest']");
+    if (!link) {
+        link = window.parent.document.createElement('link');
+        link.rel = 'manifest';
+        window.parent.document.head.appendChild(link);
+    }
+    link.href = manifestURL;
+
+    // التقاط حدث التثبيت المباشر من المتصفح
+    let deferredPrompt;
+    window.parent.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+    });
+
+    document.getElementById('install-btn').addEventListener('click', async () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                document.getElementById('install-btn').innerText = '✅ تم التثبيت';
+            }
+            deferredPrompt = null;
+        } else {
+            alert('لتثبيت التطبيق مباشرة: اضغط على النقاط الثلاث (⋮) في أعلى المتصفح ثم اختر (تثبيت التطبيق / Install App) أو (الإضافة إلى الشاشة الرئيسية).');
+        }
+    });
+    </script>
+    """,
+    height=75
+)
+
 # زر وبطاقة تثبيت التطبيق على الشاشة الرئيسية (PWA Install Guide)
 with st.expander("📲 تثبيت المنصة كتطبيق مستقل على هاتفك أو حاسوبك (App Install)"):
     st.markdown(
