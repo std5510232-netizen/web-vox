@@ -1,3 +1,4 @@
+import sys
 import math
 import types
 import streamlit as st
@@ -96,8 +97,8 @@ def render_turtle_lab():
     st.write("اكتب كود بايثون القياسي باستخدام مكتبة `turtle` وشاهد الرسم الهندسي مباشرة على الشاشة.")
 
     presets = {
-        "نجمة هندسية متداخلة (Star)": "import turtle\nt = turtle.Turtle()\nt.color('#00f2fe')\nt.pensize(2)\nfor i in range(36):\n    t.forward(150)\n    t.right(170)",
         "شكل حلزوني ملون (Spiral)": "import turtle\nt = turtle.Turtle()\ncolors = ['#00f2fe', '#a855f7', '#38bdf8', '#f43f5e']\nfor i in range(60):\n    t.color(colors[i % 4])\n    t.forward(i * 3)\n    t.right(91)",
+        "نجمة هندسية متداخلة (Star)": "import turtle\nt = turtle.Turtle()\nt.color('#00f2fe')\nt.pensize(2)\nfor i in range(36):\n    t.forward(150)\n    t.right(170)",
         "مربع ودائرة (Shapes)": "import turtle\nt = turtle.Turtle()\nt.color('#00f2fe')\nfor _ in range(4):\n    t.forward(100)\n    t.left(90)\nt.penup()\nt.goto(50, 20)\nt.pendown()\nt.color('#a855f7')\nt.circle(30)"
     }
 
@@ -122,6 +123,8 @@ def render_turtle_lab():
         fake_turtle.Turtle = create_turtle
         fake_turtle.Screen = lambda: None
 
+        old_mod = sys.modules.get("turtle")
+        sys.modules["turtle"] = fake_turtle
         try:
             exec(code_txt, {"turtle": fake_turtle})
             svg_lines = []
@@ -139,3 +142,8 @@ def render_turtle_lab():
             st.markdown(svg_html, unsafe_allow_html=True)
         except Exception as e:
             st.error(f"خطأ في كود الرسم:\n{e}")
+        finally:
+            if old_mod is not None:
+                sys.modules["turtle"] = old_mod
+            else:
+                sys.modules.pop("turtle", None)
