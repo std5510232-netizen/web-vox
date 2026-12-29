@@ -4,6 +4,7 @@ import tools as tl
 import advanced_tools as adv
 import pro_labs as pro
 import extra_labs as ext
+import multi_ide as mide
 
 st.set_page_config(page_title="AI-Eng Hologram Studio | منتظر علي", page_icon="💠", layout="wide")
 
@@ -28,7 +29,6 @@ st.markdown(
     "</style>",
     unsafe_allow_html=True
 )
-
 api_key = st.secrets.get("GEMINI_API_KEY", None)
 holo_svg = "<svg width='72' height='72' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' stroke='#00f2fe' stroke-width='2' fill='none' stroke-dasharray='12 6'/><circle cx='50' cy='50' r='32' stroke='#a855f7' stroke-width='2.5' fill='none' stroke-dasharray='20 8'/><circle cx='50' cy='50' r='14' fill='#00f2fe' opacity='0.85'/></svg>"
 
@@ -36,9 +36,9 @@ st.markdown(
     f"<div class='holo-banner'>"
     f"<div style='display:flex; justify-content:space-between; align-items:center;'>"
     f"<div>"
-    f"<span class='holo-badge'>AI-HOLOGRAM CORE v5.0 | PYTHON STUDIO</span>"
+    f"<span class='holo-badge'>AI-HOLOGRAM CORE v5.0 | MULTI-LANGUAGE STUDIO</span>"
     f"<h1 class='holo-title'>منصة الذكاء الاصطناعي والهندسة الرقمية</h1>"
-    f"<p class='holo-sub'>بيئة تطوير سحابية متكاملة (45 أداة هندسية): برمجة بايثون، شبكات عصبية، رؤية حاسوبية، ومعالجة بيانات</p>"
+    f"<p class='holo-sub'>بيئة تطوير سحابية متكاملة (46 أداة هندسية): برمجة متعددة اللغات، استوديو ويب حي، وذكاء اصطناعي</p>"
     f"<div class='dev-credit'>⚡ تم تطوير هذا الموقع بواسطة منتظر علي</div>"
     f"</div>"
     f"<div>{holo_svg}</div>"
@@ -81,16 +81,15 @@ with st.expander("💬 شارك برأيك أو اقترح ميزة جديدة �
 with st.sidebar:
     st.markdown("### لوحة التحكم الهولوغرافية")
     domain = st.selectbox("اختر الوحدة الهندسية:", [
-        "1. بيئة تطوير بايثون (Python IDE)",
+        "1. بيئة التطوير الشاملة (Multi-IDE & Web)",
         "2. أدوات بايثون الذكية (AI Code Tools)",
         "3. الذكاء الاصطناعي وتعلم الآلة",
         "4. هندسة البيانات وقواعد SQL",
         "5. الرياضيات والإشارات والشبكات",
         "6. الأتمتة والتقارير والآراء"
     ])
-
-    if domain == "1. بيئة تطوير بايثون (Python IDE)":
-        tool = st.radio("الأداة:", ["محرر بايثون المتوازي (Split IDE)", "مقياس سرعة الأكواد (Benchmark)", "مختبر التعبيرات النمطية (Regex)", "مُحوّل JSON و Python Dict"])
+    if domain == "1. بيئة التطوير الشاملة (Multi-IDE & Web)":
+        tool = st.radio("الأداة:", ["محرر الأكواد الشامل واستوديو الويب (Multi-IDE)", "محرر بايثون المتوازي (Split IDE)", "مقياس سرعة الأكواد (Benchmark)", "مختبر التعبيرات النمطية (Regex)", "مُحوّل JSON و Python Dict"])
     elif domain == "2. أدوات بايثون الذكية (AI Code Tools)":
         tool = st.radio("الأداة:", ["تتبع الكود خطوة بخطوة (Debugger)", "مُولّد البرمجة الكائنية (OOP)", "فاحص جودة الكود (PEP 8)", "محول الحلقات (List Comprehension)", "توليد التوثيق (Docstrings)", "تحليل التعقيد (Big-O)", "مترجم اللغات (C++ / Python)", "مُولّد اختبارات Pytest الآلية", "مُحوّل الكود لمخطط انسيابي (Flowchart)"])
     elif domain == "3. الذكاء الاصطناعي وتعلم الآلة":
@@ -109,7 +108,9 @@ with st.sidebar:
         st.caption("حالة النظام: متصل وجاهز ●")
     st.info("تم تطوير هذا الموقع بواسطة منتظر علي")
 
-if tool == "محرر بايثون المتوازي (Split IDE)":
+if tool == "محرر الأكواد الشامل واستوديو الويب (Multi-IDE)":
+    mide.render_multi_ide(api_key)
+elif tool == "محرر بايثون المتوازي (Split IDE)":
     tl.render_split_ide()
 elif tool == "مقياس سرعة الأكواد (Benchmark)":
     tl.render_benchmark()
@@ -117,4 +118,17 @@ elif tool in ["مختبر المصفوفات الهندسية (NumPy)", "محا�
     tl.render_math_and_ai_labs(tool, api_key)
 elif tool in ["مختبر معالجة اللغات الطبيعية (NLP)", "محاكي التصنيف الذكي (KNN Classifier)", "مُولّد البيانات الاصطناعية (Dataset Generator)", "مختبر قواعد البيانات (SQL & SQLite)", "مختبر البوابات المنطقية (Logic Gates)", "مختبر ضغط البيانات (RLE Compression)"]:
     adv.render_advanced_labs(tool, api_key)
-                 
+elif tool in ["معالجة الإشارات الرقمية (FFT & Signals)", "محاكي التجميع الذكي (K-Means Clustering)", "مُحوّل أنظمة الأعداد (Number Systems)", "مُحلل السلاسل الزمنية (Time Series)", "محاكي الأنظمة الخبيرة (Fuzzy Logic)", "مُولّد بوتات تيليجرام (Telegram Bot)", "مُحوّل الكود لمخطط انسيابي (Flowchart)", "مُولّد اختبارات Pytest الآلية", "هندسة الأوامر (Prompt Engineer)", "مُولّد واجهات الويب (UI Builder)", "مختبر سحب البيانات (Web Scraping)", "مستشار المشاريع والمسار المهني"]:
+    pro.render_pro_labs(tool, api_key)
+elif tool in ["محلل البيانات الإحصائي (Pandas)", "مصوّر خوارزميات الترتيب", "حاسبة الشبكات (IP Subnetting)", "مختبر التشفير (Cryptography)", "راسم الدوال الرياضية", "نظام الاختبارات التفاعلية", "شارك برأيك واقترح ميزة (Feedback)"]:
+    ext.render_extra_labs(tool, api_key)
+else:
+    st.subheader(tool)
+    u_in = st.text_area("أدخل الكود أو المطلوب هنا:", height=170)
+    if st.button("تنفيذ التحليل") and u_in.strip():
+        with st.spinner("جاري المعالجة..."):
+            res = tl.ask_ai(f"نفذ مهمة ({tool}) للمدخل التالي باللغة العربية مع أمثلة بايثون:\n{u_in}", api_key)
+            if res:
+                st.markdown(res)
+
+st.markdown("<div class='footer-rights'>⚡ تم تطوير هذا الموقع بواسطة <b>منتظر علي</b> | جميع الحقوق محفوظة © 2026</div>", unsafe_allow_html=True)
